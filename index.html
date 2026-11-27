@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ATL Mbok Surip - Kasir</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ATL Mbok Surip">
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fffdf5; }
+    #splash, #offline { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #111; color: #fff8e1; text-align: center; padding: 24px; transition: opacity .35s; }
+    #splash img, #offline img { width: 110px; height: 110px; border-radius: 50%; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    #splash h1, #offline h1 { margin: 0; font-size: 20px; color: #ffd24d; }
+    .spin { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,.3); border-top-color: #ffd24d; border-radius: 50%; animation: s .8s linear infinite; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    #offline { display: none; z-index: 20; }
+    .btn { display: inline-block; padding: 12px 20px; border-radius: 12px; background: #ffd24d; color: #111; font-weight: 700; text-decoration: none; border: 0; font-size: 15px; cursor: pointer; }
+    #fb { display: none; font-size: 14px; } #fb a { color: #ffd24d; }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="icon-192.png" alt="ATL Mbok Surip">
+    <h1>ATL Mbok Surip</h1>
+    <div class="spin"></div>
+    <div id="fb">Lama memuat? <a id="tab" href="#" target="_top">Buka langsung</a></div>
+  </div>
+  <div id="offline">
+    <img src="icon-192.png" alt="">
+    <h1>Tidak ada koneksi internet</h1>
+    <div>Kasir membutuhkan internet untuk membuka data.</div>
+    <button class="btn" onclick="location.reload()">Coba lagi</button>
+  </div>
+  <iframe id="app" title="Kasir ATL Mbok Surip" allow="clipboard-write; fullscreen"></iframe>
+
+  <script>
+    // Jika URL deploy Apps Script berubah, cukup ganti baris ini.
+    var APP_URL = "https://script.google.com/macros/s/AKfycbyBND-SWw2aQsaWuTFYj_19Ia1N2VqzlvOy4zOH2M_jh40QkwFsh1_egrYi_1kunsmC/exec";
+
+    var frame = document.getElementById('app'), splash = document.getElementById('splash'), offline = document.getElementById('offline');
+    document.getElementById('tab').href = APP_URL;
+    frame.addEventListener('load', function () {
+      splash.style.opacity = 0;
+      setTimeout(function () { splash.style.display = 'none'; }, 350);
+    });
+    function mulai() {
+      if (!navigator.onLine) { offline.style.display = 'flex'; return; }
+      offline.style.display = 'none';
+      frame.src = APP_URL;
+      setTimeout(function () { document.getElementById('fb').style.display = 'block'; }, 10000);
+    }
+    window.addEventListener('online', function () { location.reload(); });
+    window.addEventListener('offline', function () { offline.style.display = 'flex'; });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+    mulai();
+  </script>
+</body>
+</html>
